@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "gpio.h"
+#include "tick.h"
 #include "stm32l4xx_hal.h"
 #include "stm32l4xx_hal_gpio.h"
 
@@ -46,6 +47,7 @@
 
 /* USER CODE BEGIN PV */
 static const led_t ld2 = { GPIOA, 5};
+volatile uint32_t loops_per_sec = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -90,6 +92,9 @@ int main(void)
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
   led_init(&ld2);
+  uint32_t last_blink = 0;
+  uint32_t last_report = 0;
+  uint32_t loop_count = 0;
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -99,8 +104,17 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    led_toggle(&ld2);
-    HAL_Delay(1000);
+    if (tick_due(&last_blink, 1000))
+    {
+      led_toggle(&ld2);
+    }
+
+    loop_count++;
+    if (tick_due(&last_report, 1000))
+    {
+      loops_per_sec = loop_count;
+      loop_count = 0;
+    }
   }
   /* USER CODE END 3 */
 }
