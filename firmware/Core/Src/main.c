@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "gpio.h"
+#include "tick.h"
 #include "stm32l4xx_hal.h"
 #include "stm32l4xx_hal_gpio.h"
 
@@ -90,6 +91,7 @@ int main(void)
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
   led_init(&ld2);
+  uint32_t last_blink = 0;
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -99,8 +101,10 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    led_toggle(&ld2);
-    HAL_Delay(1000);
+    if (tick_due(&last_blink, 1000))
+    {
+      led_toggle(&ld2);
+    }
   }
   /* USER CODE END 3 */
 }
